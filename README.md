@@ -1,17 +1,43 @@
-# llg
+# LLG: Life Like Game
 
-A new Flutter project.
+Мобильное приложение для продуктивности с игровой прокачкой персонажа.
+Expo SDK 58, React Native, TypeScript, Expo Router.
 
-## Getting Started
+## Запуск на телефоне
 
-This project is a starting point for a Flutter application.
+Нужны Node.js 22.13+ (или 24.3+) на компьютере и свежий Expo Go на телефоне (сборка под SDK 58).
+Телефон и компьютер должны быть в одной сети Wi-Fi.
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+npm install
+npx expo start
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Отсканируй QR-код из терминала: на iPhone камерой, на Android из приложения Expo Go.
+Если телефон не подключается, запусти `npx expo start --tunnel` (нужен вход: `npx expo login`).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Команды
+
+| Команда | Что делает |
+|---|---|
+| `npm start` | сервер разработки |
+| `npm run check` | линтер, проверка типов и тесты |
+| `npm run visual` | сравнение экранов с макетами |
+
+## Сравнение с макетами
+
+`npm run visual` собирает веб-версию, снимает каждый экран в размере 390x844 (@2x) и сравнивает
+его с макетом из `docs/design/references/`. Отчёт появляется в `visual-report/`:
+
+- `index.html`: приложение, макет и карта отличий рядом;
+- `<экран>-compare.png`: то же одной картинкой, удобно вставлять в PR;
+- `report.md` и `report.json`: проценты совпадения.
+
+Только один экран: `npm run visual -- 01_today`.
+Перед первым запуском на своём компьютере установи браузер: `npx playwright install chromium`.
+
+Список экранов лежит в `scripts/visual/screens.mjs`. Когда экран свёрстан, укажи там его `route`.
+
+Как читать проценты: это доля совпавших пикселей. Макеты тёмные, поэтому даже пустой экран
+набирает 70–80%. Смотри на оценку зоны «Контент» и на карту отличий, а не только на общий процент.
+Веб-версия близка к телефону, но не идентична: финальная проверка остаётся за Expo Go.
