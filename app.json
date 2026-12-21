@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "LLG",
+    "slug": "llg",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "llg",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E1015",
+    "ios": { "bundleIdentifier": "com.lifelikegame.llg" },
+    "android": { "package": "com.lifelikegame.llg" },
+    "web": { "output": "single" },
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
