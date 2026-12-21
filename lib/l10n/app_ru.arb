@@ -1,0 +1,23 @@
+{
+  "@@locale": "ru",
+  "appTitle": "LLG",
+  "@appTitle": {
+    "description": "Название приложения"
+  },
+  "tabToday": "Сегодня",
+  "@tabToday": {
+    "description": "Вкладка «Сегодня»"
+  },
+  "tabDiary": "Дневник",
+  "@tabDiary": {
+    "description": "Вкладка «Дневник»"
+  },
+  "tabGames": "Карта игр",
+  "@tabGames": {
+    "description": "Вкладка «Карта игр»"
+  },
+  "tabSettings": "Настройки",
+  "@tabSettings": {
+    "description": "Вкладка «Настройки»"
+  }
+}

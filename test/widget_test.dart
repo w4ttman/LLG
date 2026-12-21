@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:llg/features/diary/presentation/diary_screen.dart';
+import 'package:llg/features/today/presentation/today_screen.dart';
+import 'package:llg/main.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:llg/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('приложение запускается, 4 вкладки, переход в «Дневник»', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: LlgApp()));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    final nav = find.byType(NavigationBar);
+    for (final label in ['Сегодня', 'Дневник', 'Карта игр', 'Настройки']) {
+      expect(
+        find.descendant(of: nav, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    expect(find.byType(TodayScreen), findsOneWidget);
+    expect(find.byType(DiaryScreen), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.descendant(of: nav, matching: find.text('Дневник')));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(DiaryScreen), findsOneWidget);
   });
 }
