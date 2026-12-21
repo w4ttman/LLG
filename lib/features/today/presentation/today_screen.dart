@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
+import '../../../core/widgets/screen_background.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../diary/data/diary_database.dart';
 import '../../diary/data/diary_repository.dart';
@@ -19,25 +21,35 @@ class TodayScreen extends ConsumerWidget {
     final today = DateUtils.dateOnly(DateTime.now());
     final entries = ref.watch(watchByDateProvider(today));
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.bg,
-        title: Text(l10n.todayHeader(today)),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showEntryFormSheet(context, day: today),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.todayFabAdd),
-      ),
-      body: entries.when(
-        data: (items) => items.isEmpty
-            ? _EmptyState(onAdd: () => showEntryFormSheet(context, day: today))
-            : _EntryList(entries: items),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Text(
-            l10n.todayLoadError,
-            style: const TextStyle(color: AppColors.danger),
+    return ScreenBackground(
+      child: Scaffold(
+        backgroundColor: AppColors.transparent,
+        appBar: AppBar(title: Text(l10n.todayHeader(today))),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        // Широкая золотая кнопка внизу, как «Добавить задачу» в макете.
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => showEntryFormSheet(context, day: today),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.todayFabAdd),
+            ),
+          ),
+        ),
+        body: entries.when(
+          data: (items) => items.isEmpty
+              ? _EmptyState(
+                  onAdd: () => showEntryFormSheet(context, day: today),
+                )
+              : _EntryList(entries: items),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Text(
+              l10n.todayLoadError,
+              style: const TextStyle(color: AppColors.danger),
+            ),
           ),
         ),
       ),
@@ -53,10 +65,16 @@ class _EntryList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView.separated(
-      // Нижний отступ, чтобы FAB не перекрывал последнюю карточку.
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      // Нижний отступ, чтобы кнопка «Добавить» не перекрывала последнюю
+      // карточку.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.screen,
+        AppSpacing.screen,
+        112,
+      ),
       itemCount: entries.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
       itemBuilder: (context, index) {
         final entry = entries[index];
         return EntryCard(
@@ -81,36 +99,48 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.edit_note_rounded,
-              size: 64,
-              color: AppColors.textMuted,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.todayEmpty,
-              style: textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.todayEmptyHint,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.todayAddEntry),
-            ),
-          ],
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.screen,
+        AppSpacing.screen,
+        112,
+      ),
+      // Акцентная карточка в стиле «Задания дня».
+      child: DecoratedBox(
+        decoration: AppDecorations.hero(),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: AppDecorations.iconBadge(AppColors.goldContainer),
+                child: const Icon(
+                  Icons.edit_note_rounded,
+                  size: 32,
+                  color: AppColors.gold,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(l10n.todayEmpty, style: textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(
+                l10n.todayEmptyHint,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.todayAddEntry),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -123,7 +153,6 @@ Future<bool> confirmEntryDelete(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: AppColors.surface,
       title: Text(l10n.entryDeleteConfirmTitle),
       content: Text(l10n.entryDeleteConfirmBody),
       actions: [

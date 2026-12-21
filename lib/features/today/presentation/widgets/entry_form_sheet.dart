@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_decorations.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../diary/data/diary_database.dart';
 import '../../../diary/data/diary_repository.dart';
@@ -18,7 +18,6 @@ Future<void> showEntryFormSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
     builder: (_) => EntryFormSheet(day: day, entry: entry),
   );
 }
@@ -93,7 +92,13 @@ class _EntryFormSheetState extends ConsumerState<EntryFormSheet> {
       // Поднимаем форму над клавиатурой.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        // Верхний отступ даёт ручка шторки из темы.
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          0,
+          AppSpacing.screen,
+          AppSpacing.screen,
+        ),
         child: Form(
           key: _formKey,
           child: Column(
@@ -104,7 +109,7 @@ class _EntryFormSheetState extends ConsumerState<EntryFormSheet> {
                 _isEdit ? l10n.entryFormEditTitle : l10n.entryFormNewTitle,
                 style: textTheme.titleLarge,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               TextFormField(
                 key: const Key('entryTitleField'),
                 controller: _title,
@@ -129,42 +134,39 @@ class _EntryFormSheetState extends ConsumerState<EntryFormSheet> {
                     ? l10n.entryBodyRequired
                     : null,
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.entryMood,
-                style: textTheme.labelLarge?.copyWith(
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 24),
+              // Подпись секции капсом, как «НАГРАДА» и «ШАГИ» в макетах.
+              Text(l10n.entryMood.toUpperCase(), style: textTheme.labelSmall),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (var value = 1; value <= 5; value++)
                     ChoiceChip(
                       key: Key('moodChip$value'),
                       label: Text('$value'),
                       selected: _mood == value,
-                      selectedColor: AppColors.accent,
-                      backgroundColor: AppColors.surfaceAlt,
                       // Повторный тап снимает выбор: настроение необязательно.
                       onSelected: (selected) =>
                           setState(() => _mood = selected ? value : null),
                     ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(l10n.entryCancel),
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: Text(l10n.entrySave),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _saving ? null : _save,
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(l10n.entrySave),
+                    ),
                   ),
                 ],
               ),
